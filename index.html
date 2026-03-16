@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Equal Groups Picture Generator</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #faf7f4;
+    color: #4a3728;
+    min-height: 100vh;
+  }
+
+  header {
+    background: #b5642a;
+    color: white;
+    text-align: center;
+    padding: 20px;
+  }
+  header h1 {
+    font-size: 26px;
+    font-weight: 700;
+  }
+  header p {
+    font-size: 14px;
+    opacity: 0.85;
+    margin-top: 4px;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 20px;
+    padding: 28px 20px;
+    background: #fff;
+    border-bottom: 2px solid #e8ddd4;
+  }
+
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .control-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #7a5c3e;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .control-group input,
+  .control-group select {
+    padding: 10px 14px;
+    border: 2px solid #e0d0c0;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 600;
+    text-align: center;
+    width: 120px;
+    color: #4a3728;
+    background: #faf7f4;
+    transition: border-color 0.2s;
+  }
+  .control-group select {
+    width: 180px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .control-group input:focus,
+  .control-group select:focus {
+    outline: none;
+    border-color: #b5642a;
+  }
+
+  .generate-btn {
+    padding: 12px 32px;
+    background: #b5642a;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .generate-btn:hover {
+    background: #9a5423;
+  }
+  .generate-btn:active {
+    transform: scale(0.97);
+  }
+
+  .equation {
+    text-align: center;
+    padding: 20px;
+    font-size: 28px;
+    font-weight: 700;
+    color: #b5642a;
+    display: none;
+  }
+  .equation span {
+    display: inline-block;
+    background: #fff3eb;
+    padding: 6px 18px;
+    border-radius: 14px;
+    border: 2px solid #e8ddd4;
+  }
+
+  .output {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 32px;
+    padding: 20px 40px 50px;
+  }
+
+  .group-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .group-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #7a5c3e;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .group {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    gap: 10px;
+    padding: 28px;
+    border: 3px solid;
+    border-radius: 50%;
+    min-width: 100px;
+    min-height: 100px;
+    position: relative;
+    transition: all 0.3s ease;
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    line-height: 1;
+    transition: transform 0.2s;
+  }
+  .item:hover {
+    transform: scale(1.2);
+  }
+
+  /* SVG items */
+  .item svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  .placeholder {
+    text-align: center;
+    padding: 80px 20px;
+    color: #c4a882;
+    font-size: 18px;
+  }
+  .placeholder .icon {
+    font-size: 60px;
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 600px) {
+    .controls { gap: 14px; padding: 20px 12px; }
+    .control-group input, .control-group select { width: 100px; font-size: 16px; }
+    .output { gap: 20px; padding: 20px; }
+    .group { padding: 20px; gap: 8px; }
+    .item { font-size: 26px; }
+    .item svg { width: 26px; height: 26px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Equal Groups Picture Generator</h1>
+  <p>Create visual equal groups for multiplication</p>
+</header>
+
+<div class="controls">
+  <div class="control-group">
+    <label>Number of Groups</label>
+    <input type="number" id="numGroups" min="1" max="10" value="3">
+  </div>
+  <div class="control-group">
+    <label>Items per Group</label>
+    <input type="number" id="numItems" min="1" max="12" value="4">
+  </div>
+  <div class="control-group">
+    <label>Item Type</label>
+    <select id="itemType">
+      <option value="dots">🔴 Dots</option>
+      <option value="blocks">🟧 Blocks</option>
+      <option value="farm">🐄 Farm Animals</option>
+      <option value="fruits">🍎 Fruits</option>
+    </select>
+  </div>
+  <button class="generate-btn" id="generateBtn">Generate</button>
+</div>
+
+<div class="equation" id="equation"></div>
+<div class="output" id="output">
+  <div class="placeholder">
+    <div class="icon">🎨</div>
+    <div>Set your groups and items, then click <strong>Generate</strong>!</div>
+  </div>
+</div>
+
+<script>
+  const groupColors = [
+    { border: '#c0392b', bg: '#fdecea' },
+    { border: '#2980b9', bg: '#eaf2f8' },
+    { border: '#27ae60', bg: '#eafaf1' },
+    { border: '#8e44ad', bg: '#f4ecf7' },
+    { border: '#d68910', bg: '#fef9e7' },
+    { border: '#16a085', bg: '#e8f8f5' },
+    { border: '#e74c3c', bg: '#fdedec' },
+    { border: '#2c3e50', bg: '#ebedef' },
+    { border: '#e67e22', bg: '#fef5e7' },
+    { border: '#1abc9c', bg: '#e8f6f3' },
+  ];
+
+  const itemSets = {
+    dots: {
+      type: 'svg',
+      color: '#e74c3c',
+      render: function() {
+        return `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="${this.color}"/></svg>`;
+      }
+    },
+    blocks: {
+      type: 'svg',
+      color: '#3498db',
+      render: function() {
+        return `<svg viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="4" fill="${this.color}"/></svg>`;
+      }
+    },
+    farm: {
+      type: 'emoji',
+      items: ['🐄', '🐔', '🐷', '🐴', '🐑', '🐰', '🐸', '🐝', '🦆', '🐶', '🐱', '🐻'],
+      render: function() {
+        return this.selected;
+      }
+    },
+    fruits: {
+      type: 'emoji',
+      items: ['🍎', '🍊', '🍋', '🍇', '🍌', '🍓', '🍑', '🍒', '🫐', '🥝', '🍍', '🥭'],
+      render: function() {
+        return this.selected;
+      }
+    }
+  };
+
+  function getCircleSize(itemCount) {
+    if (itemCount <= 1) return 100;
+    if (itemCount <= 2) return 120;
+    if (itemCount <= 4) return 150;
+    if (itemCount <= 6) return 180;
+    if (itemCount <= 9) return 220;
+    return 260;
+  }
+
+  function getMaxCols(itemCount) {
+    if (itemCount <= 2) return 2;
+    if (itemCount <= 4) return 2;
+    if (itemCount <= 6) return 3;
+    if (itemCount <= 9) return 3;
+    return 4;
+  }
+
+  function generate() {
+    const numGroups = Math.min(10, Math.max(1, parseInt(document.getElementById('numGroups').value) || 1));
+    const numItems = Math.min(12, Math.max(1, parseInt(document.getElementById('numItems').value) || 1));
+    const itemType = document.getElementById('itemType').value;
+    const total = numGroups * numItems;
+
+    // Update input values in case they were clamped
+    document.getElementById('numGroups').value = numGroups;
+    document.getElementById('numItems').value = numItems;
+
+    // Show equation
+    const eqEl = document.getElementById('equation');
+    eqEl.style.display = 'block';
+    eqEl.innerHTML = `<span>${numGroups} groups of ${numItems} = ${total}</span>`;
+
+    // Build output
+    const output = document.getElementById('output');
+    output.innerHTML = '';
+
+    const itemSet = itemSets[itemType];
+    const circleSize = getCircleSize(numItems);
+    const maxCols = getMaxCols(numItems);
+
+    // Pick one random item for emoji types so all groups match
+    if (itemSet.items) {
+      itemSet.selected = itemSet.items[Math.floor(Math.random() * itemSet.items.length)];
+    }
+
+    // Use one consistent color for all group circles
+    const color = { border: '#b5642a', bg: '#fff3eb' };
+
+    for (let g = 0; g < numGroups; g++) {
+
+      const container = document.createElement('div');
+      container.className = 'group-container';
+
+      const group = document.createElement('div');
+      group.className = 'group';
+      group.style.borderColor = color.border;
+      group.style.backgroundColor = color.bg;
+      group.style.width = circleSize + 'px';
+      group.style.height = circleSize + 'px';
+      group.style.maxWidth = circleSize + 'px';
+
+      // Set grid for items inside circle
+      group.style.display = 'grid';
+      group.style.gridTemplateColumns = `repeat(${maxCols}, 1fr)`;
+      group.style.placeItems = 'center';
+      group.style.placeContent = 'center';
+
+      for (let i = 0; i < numItems; i++) {
+        const item = document.createElement('div');
+        item.className = 'item';
+        const rendered = itemSet.render();
+        if (itemSet.type === 'svg') {
+          item.innerHTML = rendered;
+        } else {
+          item.textContent = rendered;
+        }
+        group.appendChild(item);
+      }
+
+      container.appendChild(group);
+      output.appendChild(container);
+
+      // Animate in
+      container.style.opacity = '0';
+      container.style.transform = 'scale(0.8)';
+      container.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+      setTimeout(() => {
+        container.style.opacity = '1';
+        container.style.transform = 'scale(1)';
+      }, g * 80);
+    }
+  }
+
+  // Generate on button click
+  document.getElementById('generateBtn').addEventListener('click', generate);
+
+  // Also generate on Enter key
+  document.querySelectorAll('input, select').forEach(el => {
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') generate();
+    });
+  });
+
+  // Auto-generate on load
+  generate();
+</script>
+
+</body>
+</html>
